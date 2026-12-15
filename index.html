@@ -45,6 +45,7 @@ header .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);
   <span id="modePill" class="pill"></span>
   <div class="sp"></div>
   <button class="btn" id="btnInstall" hidden>Install app</button>
+  <button class="btn" id="btnCal">Calendar</button>
   <button class="btn" id="btnHistory">History</button>
   <button class="btn" id="btnSettings">Settings</button>
 </header>
@@ -233,6 +234,25 @@ main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);min-he
 .jb{height:60px;background:#eef3f2;border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.jb i{display:block;width:100%;border-radius:6px}
 .raw{font-size:11px;white-space:pre-wrap;background:#f6faf9;padding:6px;border-radius:6px;max-height:200px;overflow:auto}
 .mt td.kit{font-size:11.5px;color:var(--muted);min-width:160px}
+.wdays{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}.wdays.col{flex-direction:column;max-height:220px;overflow:auto;margin:6px 0}
+.kg input[type=time]{width:auto}.hold{margin:8px 0}.hold summary{cursor:pointer;font-weight:700;font-size:14px}
+dialog.wide{width:min(1180px,97vw)}
+.calhead{gap:10px;margin-bottom:10px}.calhead b{font:700 18px Fredoka,sans-serif}.legend{margin-left:auto;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:3px;vertical-align:-1px}.lh{background:#fbd0d6}.lr{background:#e6ecea}.lm{background:var(--purple);border-radius:50%!important}.la{background:var(--teal);border-radius:50%!important}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}@media (max-width:760px){.calwrap{grid-template-columns:minmax(0,1fr)}}
+.calgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mon .mn{font:700 14px Fredoka,sans-serif;margin-bottom:3px;color:var(--teal)}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mg b{font-size:10px;color:var(--muted);text-align:center}
+.mg button{position:relative;border:0;background:#fff;border-radius:5px;font-size:11.5px;height:26px;cursor:pointer;padding:0}
+.mg button.rest{background:#e6ecea;color:#6f8584}.mg button.hol{background:#fbd0d6;color:#9b2335;font-weight:800}
+.mg button.today{outline:2px solid var(--purple)}.mg button.sel{background:var(--purple);color:#fff}
+.dm,.da{position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%}.dm{left:calc(50% - 6px);background:var(--purple)}.da{left:calc(50% + 1px);background:var(--teal)}
+.calside{background:#f6faf9;border-radius:12px;padding:10px;font-size:13px;max-height:70vh;overflow:auto}.calside h4{margin:4px 0 6px;font:700 14px Fredoka,sans-serif}
+.ev{background:#fff;border-left:4px solid var(--teal);border-radius:0 8px 8px 0;padding:5px 8px;margin:0 0 6px}.ev.meeting{border-color:var(--purple)}.ev.hol{border-color:#e2566b}
+.holn{color:#9b2335;font-weight:700}.lnk{border:0;background:none;color:var(--purple);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+.brief{border:3px solid var(--teal);background:#effaf8;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.55}
+.brief .bh{display:flex;gap:8px;align-items:center;font:700 14px Fredoka,sans-serif;color:var(--teal);margin-bottom:4px}.brief .bh small{color:var(--muted);font:600 11px Nunito,sans-serif}.brief .bh button{margin-left:auto}
+.moved{font-size:10.5px;color:#8a4a12;background:#fff1d6;border-radius:5px;padding:0 4px}
 </style>
  <aside class="minutes">
   <div class="mhead"><h2>Meeting Minutes</h2><button class="btn" id="btnCopy">Copy</button><button class="btn" id="btnDownload">.md</button></div>
@@ -277,6 +297,23 @@ dialog::backdrop{background:rgba(20,40,40,.45)}
     <p class="note">Free tiers: Gemini (aistudio.google.com), Groq (console.groq.com), OpenRouter ":free" models (openrouter.ai). xAI Grok, OpenAI and Anthropic APIs are pay-per-use; a ChatGPT Plus or Gemini app plan does not include the API. If a member's provider has no key, they use Gemini; if Gemini has no key either, demo mode runs.</p>
     <h3>Meeting language (what the AI members speak)</h3>
     <select id="langSel" class="mtype" aria-label="Meeting language"></select>
+    <h3>Working calendar</h3>
+    <div class="kg">
+      <label for="wState">State (public holidays)</label><select id="wState"></select>
+      <label>Working days</label><div class="wdays" id="wDays"></div>
+      <label>Working hours</label><div class="row"><input type="time" id="w_start"> to <input type="time" id="w_end"></div>
+      <label>Lunch break</label><div class="row"><input type="time" id="w_lunchS"> to <input type="time" id="w_lunchE"></div>
+      <label for="wFri">Friday prayer</label><label class="row"><input type="checkbox" id="wFri"> Block 12:15 to 14:45 on Fridays</label>
+    </div>
+    <details class="hold"><summary>Public holidays your company observes</summary><div class="wdays col" id="wHol"></div>
+      <p class="note">Untick any holiday your company works on (for example Christmas). Source: Prime Minister's Department list for 2027; dates marked * may change. Sunday holidays get the next day as a replacement.</p></details>
+    <label class="note" for="wCompany">Company holidays or shutdown days, one per line as YYYY-MM-DD Name</label>
+    <textarea id="wCompany" style="min-height:60px" placeholder="2027-03-12 Raya extra day off"></textarea>
+    <h3>Backup & restore</h3>
+    <div class="row"><button class="btn" type="button" id="btnBackup">Download backup</button><button class="btn" type="button" id="btnRestore">Restore from file</button>
+      <label><input type="checkbox" id="bkKeys"> Include API keys</label></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p class="note" id="bkNote">One file with your settings, company context, members, calendar and meeting history. Use it to move to another device or keep a safe copy.</p>
     <h3>Company context (every member reads this)</h3>
     <textarea id="ctx"></textarea>
     <h3>AI members ("Each AI = one member" mode)</h3>
@@ -299,6 +336,14 @@ dialog::backdrop{background:rgba(20,40,40,.45)}
     <p><b>Computer (Chrome / Edge):</b> click the install icon at the right of the address bar.</p>
     <p class="note">The installed app opens in its own window. Your API keys and meetings stay on that device.</p></div>
   <div class="dfoot"><button class="btn" id="btnCloseI">Close</button></div>
+</dialog>
+<dialog id="dlgCal" class="wide">
+  <div class="dlg">
+    <div class="row calhead"><h3 style="margin:0">Calendar</h3><button class="btn" type="button" id="calPrev" aria-label="Previous year">‹</button><b id="calYear"></b><button class="btn" type="button" id="calNext" aria-label="Next year">›</button>
+      <span class="legend"><i class="lh"></i>Holiday <i class="lr"></i>Rest day <i class="lm"></i>Meeting <i class="la"></i>Action</span></div>
+    <div class="calwrap"><div class="calgrid" id="calGrid"></div><div class="calside" id="calSide"></div></div>
+  </div>
+  <div class="dfoot"><button class="btn" id="btnIcsAll">Export upcoming (.ics)</button><button class="btn" id="btnCloseC">Close</button></div>
 </dialog>
 <dialog id="dlgHistory">
   <div class="dlg"><h3>Past meetings</h3><div class="hist" id="histList"></div></div>
@@ -1440,7 +1485,8 @@ function demoReply(m,prompt){
   if(/CHECK DOCUMENTS/.test(prompt)) return 'DOC: Client payment record for 12 months | See if they pay late before trusting the terms\nDOC: Vendor bills due next month | Avoid clashing with other big payments\nDOC: Overtime & freelancer cost last 3 months | Know the real cost if the team is overloaded';
   const t=shorten(meeting.topic,70);
   if(/OPEN THE MEETING/.test(prompt)) return `OK, let us start. Today's issue: "${t}". I want three things clear before we decide:\n1. Can our cashflow handle this?\n2. Does the team have capacity without hurting current projects?\n3. What is the worst case, and who carries it?\nMOTION: Go ahead only with a minimum 40% deposit and milestone billing; if the client says no, decline politely.`;
-  if(/FINAL SUMMARY/.test(prompt)) return `## Decision\nMOTION PASSED WITH CONDITIONS. Go ahead only with payment terms that protect cashflow.\n\n## Why\n- The revenue helps, but a low deposit moves the risk to us\n- The team can handle it if scope is fixed early\n\n## Trade-offs\n- **Cost:** cash tied up for 4 to 6 weeks\n- **Time:** 1 week to renegotiate terms\n- **Team:** overload risk if scope grows\n\n## Actions\n- CFO: cashflow model with 3 scenarios, this Friday\n- Sales: present new terms to the client, next Tuesday\n- COO: lock scope and resource plan, next Wednesday\n\n## Risks & Backup Plan\n- Client rejects terms: walk away, move the team to AI content retainers\n\n## Data to Confirm\n- Project costing not shared yet; 25% margin is still a guess\n- 3-month cashflow forecast is missing\n\n## Questions for the Director\n- What is the most cash you are willing to tie up in one project?`;
+  if(/MEETING BRIEF/.test(prompt)) return 'The board passed the motion with conditions. We take the RM180k event only if the client pays at least 40% deposit and agrees to milestone billing, because a 20% deposit would leave a cash gap of up to RM100k if payment is late. The main risk is team overload, so scope and the project owner must be fixed before signing. First action: the CFO shares a three-scenario cashflow model on '+fmtDate(nextWorkDays(3)[2])+'. If the client refuses the terms, we decline politely.';
+  if(/FINAL SUMMARY/.test(prompt)){const w=nextWorkDays(6);return `## Decision\nMOTION PASSED WITH CONDITIONS. Go ahead only with payment terms that protect cashflow.\n\n## Why\n- The revenue helps, but a low deposit moves the risk to us\n- The team can handle it if scope is fixed early\n\n## Trade-offs\n- **Cost:** cash tied up for 4 to 6 weeks\n- **Time:** 1 week to renegotiate terms\n- **Team:** overload risk if scope grows\n\n## Actions\n- CFO: cashflow model with 3 scenarios, ${fmtDate(w[2])} 10:00\n- Sales: present new terms to the client, ${fmtDate(w[3])} 11:00\n- COO: lock scope and resource plan, ${fmtDate(w[4])} 13:30\n\n## Risks & Backup Plan\n- Client rejects terms: walk away, move the team to AI content retainers\n\n## Data to Confirm\n- Project costing not shared yet; 25% margin is still a guess\n- 3-month cashflow forecast is missing\n\n## Questions for the Director\n- What is the most cash you are willing to tie up in one project?\nACTIONS_JSON: [{"task":"Cashflow model with 3 scenarios","owner":"CFO","date":"${w[2]}","time":"10:00"},{"task":"Present new payment terms to the client","owner":"Sales","date":"${w[3]}","time":"11:00"},{"task":"Lock scope and resource plan","owner":"COO","date":"${w[4]}","time":"13:30"}]`}
   const dk=m.demoKey||m.id, d=DEMO[dk]||['TOPIC: Need more data\nWe need more data before deciding.','CONDITIONAL',null];
   if(/ROUND 2/.test(prompt)&&m.strict){const o=panel().filter(x=>x.id!==m.id);const t2=o.length?o[(o.findIndex(x=>x.id>m.id)+o.length)%o.length]:null;
     return `TOPIC: Challenging the payment assumption\n${t2?`I want to challenge ${t2.name}: the point makes sense, but it assumes the client pays on time. Our own data does not support that. `:''}I keep my position, with clear conditions.\nVOTE: ${d[1]}`}
@@ -1490,7 +1536,7 @@ async function start(){
   }
   forceStart=false; $('#missbox').classList.remove('on');
   stopFlag=false; clearAll();
-  const DOCS=docBrief();
+  const DOCS=docBrief()+'\n\n'+calBrief();
   const docList=curDocs().filter(d=>hasDoc(d.id)).map(d=>`- ${d.name} (${[...dstate(d.id).files.filter(f=>f.text).map(f=>f.name),dstate(d.id).paste.trim()?'pasted text':''].filter(Boolean).join(', ')})`);
   meeting={id:Date.now(),date:new Date().toISOString(),topic,type:curType().name,motion:'',log:[],votes:{},resolution:'',attendees:present().map(m=>m.id),docs:DOCS.slice(0,30000)};
   $('#mbody').innerHTML=''; setRunning(true); renderDocs();
@@ -1571,17 +1617,36 @@ Write the summary in markdown with exactly these headings:
 ## Decision (passed / rejected / passed with conditions, one clear sentence)
 ## Why (2 to 3 points, point to the tool results that mattered)
 ## Trade-offs (cost, time, quality, customer impact, team impact)
-## Actions (each one: who, what, by when)
+## Actions (each one: who, what, and an exact date and time inside working days and hours from the WORK CALENDAR; avoid holidays)
 ## Risks & Backup Plan
 ## Data to Confirm (guesses made and documents to prepare)
 ## Questions for the Director (1 to 2 questions only the Director can answer)
-Do not repeat the discussion. Maximum 280 words.`,1400);
+Do not repeat the discussion. Maximum 280 words.
+After the markdown, add one line in exactly this format with the same actions (date as YYYY-MM-DD, time as HH:MM in 24h, only on working days and hours):
+ACTIONS_JSON: [{"task":"...","owner":"...","date":"YYYY-MM-DD","time":"HH:MM"}]`,1600);
   if(stopFlag)return end(true);
-  meeting.resolution=close;
-  await speak(C,close.split('\n').filter(l=>!/^#/.test(l)&&l.trim()).slice(0,4).join('\n'));
-  const card=document.createElement('div'); card.className='res'; card.innerHTML=tallyHtml+md(close);
+  const pa=parseActions(close), summary=pa.body;
+  meeting.resolution=summary;
+  const acts=scheduleActions(pa.list,String(meeting.id)); meeting.actions=acts;
+  const ev=events().filter(e=>e.meetingId!==String(meeting.id));
+  ev.push({id:'m'+meeting.id,kind:'meeting',date:ymd(new Date()),time:toHM(new Date().getHours()*60+new Date().getMinutes()),title:shorten(topic,80),owner:'',meetingId:String(meeting.id)},...acts); saveEvents(ev);
+  await speak(C,summary.split('\n').filter(l=>!/^#/.test(l)&&l.trim()).slice(0,4).join('\n'));
+  const card=document.createElement('div'); card.className='res'; card.innerHTML=tallyHtml+md(summary)+actionsTable(acts);
   $('#mbody').appendChild(card); scrollMin();
-  meeting.log.push({type:'say',id:'chair',name:C.name,role:C.role,text:close,tag:'summary'});
+  meeting.log.push({type:'say',id:'chair',name:C.name,role:C.role,text:summary,tag:'summary',actions:acts});
+  // short brief, max 100 words
+  showTopic('Writing the meeting brief',`${C.name} · Chairman`);
+  let brief=await safeAsk(C,`MEETING BRIEF.
+Agenda: "${topic}"
+Chairman summary:
+${summary}
+Scheduled actions: ${acts.map(a=>`${a.owner}: ${a.title} (${fmtDate(a.date)} ${a.time})`).join('; ')||'none'}
+Write a short report of the decision for a busy director, in plain sentences (no headings, no bullet points), 60 to 100 words. Cover: the decision, the main reason, the key condition or risk, and the first action with its date.`,300);
+  brief=brief.replace(/[#*]/g,'').trim(); const words=brief.split(/\s+/); if(words.length>100) brief=words.slice(0,100).join(' ')+'…';
+  meeting.brief=brief;
+  const bc=document.createElement('div'); bc.className='brief'; bc.innerHTML=`<div class="bh">Meeting brief <small>${brief.split(/\s+/).length} words</small><button class="btn" type="button" data-copybrief>Copy</button></div>${esc(brief)}`;
+  $('#mbody').insertBefore(bc,$('#mbody').firstChild); $('#mbody').scrollTop=0;
+  meeting.log.push({type:'brief',text:brief});
   remove('bubble'); setBoard('Finished',tallyHtml); showTopic('Meeting finished · see the minutes',''); end(false);
 }
 function end(stopped){
@@ -1594,25 +1659,30 @@ function end(stopped){
 /* ================= EXPORT / HISTORY ================= */
 function toMd(mt){
   let s=`# Think Tank Meeting Minutes\n\n**Date:** ${new Date(mt.date).toLocaleString('en-MY')}\n\n**Agenda:** ${mt.topic}\n\n**Type:** ${mt.type||'-'}\n\n**Motion:** ${mt.motion||'-'}\n\n**Present:** ${(mt.attendees||[]).map(id=>(byId(id)||{name:id}).name).join(', ')}\n\n`;
-  for(const x of mt.log){if(x.type==='phase')s+=`\n---\n### ${x.text}\n\n`;else if(x.tag!=='summary'&&x.tag!=='rumusan')s+=`**${x.name}** (${x.role})\n\n${x.text}\n${toolToMd(x.tool)}\n`}
-  if(mt.resolution)s+=`\n---\n# Chairman Summary\n\n${mt.resolution}\n`;return s;
+  for(const x of mt.log){if(x.type==='brief')continue;if(x.type==='phase')s+=`\n---\n### ${x.text}\n\n`;else if(x.tag!=='summary'&&x.tag!=='rumusan')s+=`**${x.name}** (${x.role})\n\n${x.text}\n${toolToMd(x.tool)}\n`}
+  if(mt.resolution)s+=`\n---\n# Chairman Summary\n\n${mt.resolution}\n`;
+  if(mt.actions&&mt.actions.length)s+=`\n## Scheduled actions\n\n${mt.actions.map(a=>`- ${fmtDate(a.date)} ${a.time} · ${a.owner}: ${a.title}`).join('\n')}\n`;
+  if(mt.brief)s=`# Meeting Brief\n\n${mt.brief}\n\n`+s;
+  return s;
 }
 $('#btnCopy').onclick=async()=>{if(!meeting)return;try{await navigator.clipboard.writeText(toMd(meeting));$('#btnCopy').textContent='Copied ✓'}catch(e){$('#btnCopy').textContent='Failed'}setTimeout(()=>$('#btnCopy').textContent='Copy',1600)};
 $('#btnDownload').onclick=()=>{if(!meeting)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toMd(meeting)],{type:'text/markdown'}));a.download=`thinktank-minutes-${meeting.date.slice(0,10)}.md`;a.click()};
 $('#btnHistory').onclick=()=>{
   const h=LS.get('history',[]);
-  $('#histList').innerHTML=h.length?h.map((x,i)=>`<button data-i="${i}">${esc(new Date(x.date).toLocaleDateString('en-MY'))} · ${esc(shorten(x.topic,90))}</button>`).join(''):'<div class="empty">No meetings yet.</div>';
+  $('#histList').innerHTML=h.length?h.map((x,i)=>`<button data-i="${i}">${esc(new Date(x.date).toLocaleDateString('en-MY'))} · ${esc(shorten(x.topic,90))}${x.brief?`<br><small style="color:var(--muted)">${esc(shorten(x.brief,140))}</small>`:''}</button>`).join(''):'<div class="empty">No meetings yet.</div>';
   $('#histList').querySelectorAll('button').forEach(b=>b.onclick=()=>{load(h[+b.dataset.i]);$('#dlgHistory').close()});
   $('#dlgHistory').showModal();
 };
 $('#btnCloseH').onclick=()=>$('#dlgHistory').close();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copybrief]');if(!b||!meeting?.brief)return;try{await navigator.clipboard.writeText(meeting.brief);b.textContent='Copied ✓'}catch(err){b.textContent='Failed'}setTimeout(()=>b.textContent='Copy',1500)});
 function load(mt){
   if(running)return; meeting=mt; $('#topic').value=mt.topic; $('#mbody').innerHTML=''; clearAll();
   if(mt.attendees){if(mt.attendees.some(i=>i.startsWith('m_'))){mode='model';chairM=mt.attendees[0];attendM=new Set(mt.attendees.slice(1))}else{mode='role';attend=new Set(mt.attendees.filter(i=>i!=='chair'))}renderRoster();buildSeats()}
   const saved=mt.log; mt.log=[];
   for(const x of saved){
     if(x.type==='phase')addPhase(x.text);
-    else if(x.tag==='summary'||x.tag==='rumusan'){const c=document.createElement('div');c.className='res';c.innerHTML=md(x.text);$('#mbody').appendChild(c);mt.log.push(x)}
+    else if(x.type==='brief'){const c=document.createElement('div');c.className='brief';c.innerHTML=`<div class="bh">Meeting brief <small>${x.text.split(/\s+/).length} words</small><button class="btn" type="button" data-copybrief>Copy</button></div>${esc(x.text)}`;$('#mbody').insertBefore(c,$('#mbody').firstChild);mt.log.push(x)}
+    else if(x.tag==='summary'||x.tag==='rumusan'){const c=document.createElement('div');c.className='res';c.innerHTML=md(x.text)+actionsTable(x.actions);$('#mbody').appendChild(c);mt.log.push(x)}
     else addEntry({name:x.name,role:x.role,color:(byId(x.id)||{color:'#1d3638'}).color},x.text,x.tag,x.topic,x.tool);
   }
   Object.entries(mt.votes||{}).forEach(([id,v])=>showVote(id,v)); setBoard('Past meeting');
@@ -1629,7 +1699,7 @@ $('#btnSettings').onclick=()=>{
    <td><select data-i="${i}" data-f="provider">${Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}" ${m.provider===k?'selected':''}>${p.label}</option>`).join('')}</select></td>
    <td><input data-i="${i}" data-f="model" value="${esc(m.model||'')}" placeholder="${esc(PROVIDERS[m.provider].model)}"></td>
    <td class="kit">${toolkitOf(m).map(k=>esc(TOOLS[k]?.name||k)).join(', ')}</td></tr>`).join('');
-  renderMpRows();
+  renderMpRows(); renderWorkSettings(); $('#bkNote').textContent='One file with your settings, company context, members, calendar and meeting history. Use it to move to another device or keep a safe copy.';
   $('#dlgSettings').showModal();
 };
 function renderMpRows(){
@@ -1646,13 +1716,175 @@ $('#btnAddMp').onclick=()=>{readMpRows();const id='m_'+Date.now().toString(36);m
 $('#btnCloseS').onclick=()=>$('#dlgSettings').close();
 $('#btnSave').onclick=()=>{
   document.querySelectorAll('#keyGrid input').forEach(i=>keys[i.dataset.k]=i.value.trim());
-  ctx=$('#ctx').value; lang=$('#langSel').value; LS.set('lang',lang);
+  ctx=$('#ctx').value; lang=$('#langSel').value; LS.set('lang',lang); readWorkSettings();
   document.querySelectorAll('#memberRows [data-f]').forEach(el=>members[+el.dataset.i][el.dataset.f]=el.value.trim());
   readMpRows(); modelPeople.forEach(p=>{if(!p.name)p.name='Model'}); LS.set('mpeople3',modelPeople); LS.set('attendM3',[...attendM]);
   LS.set('keys',keys);LS.set('ctx',ctx);LS.set('members3',members.map(({id,name,role,provider,model})=>({id,name,role,provider,model})));
   $('#dlgSettings').close(); updatePill(); renderRoster(); buildSeats();
 };
 $('#btnReset').onclick=()=>{modelPeople=JSON.parse(JSON.stringify(DEFAULT_MP));LS.set('mpeople3',null);members=mergeMembers(null);ctx=DEFAULT_CTX;LS.set('members3',null);LS.set('ctx',ctx);$('#dlgSettings').close();renderRoster();buildSeats()};
+
+/* ================= WORK CALENDAR ================= */
+// Official list: Prime Minister's Department, 2027 public holidays (via FMM GI/15/2026). * = date may change.
+const HOLIDAYS=[
+ ['2026-12-11',"Sultan of Selangor's Birthday",'sel'],['2026-12-25','Christmas Day','fed'],
+ ['2027-01-01',"New Year's Day",'sel,kl'],['2027-01-22','Thaipusam','sel,kl'],['2027-02-01','Federal Territory Day','kl'],
+ ['2027-02-06','Chinese New Year','fed'],['2027-02-07','Chinese New Year (2nd day)','fed'],['2027-02-24','Nuzul Al-Quran','sel,kl'],
+ ['2027-03-10','Hari Raya Aidilfitri*','fed'],['2027-03-11','Hari Raya Aidilfitri (2nd day)*','fed'],['2027-05-01','Labour Day','fed'],
+ ['2027-05-17','Hari Raya Haji*','fed'],['2027-05-20','Wesak Day','fed'],['2027-06-06','Awal Muharram','fed'],
+ ['2027-06-07',"Agong's Birthday",'fed'],['2027-08-15','Maulidur Rasul','fed'],['2027-08-31','National Day','fed'],
+ ['2027-09-16','Malaysia Day','fed'],['2027-10-28','Deepavali*','fed'],['2027-12-11',"Sultan of Selangor's Birthday",'sel'],
+ ['2027-12-25','Christmas Day','fed']
+];
+const STATES={sel:'Selangor',kl:'Kuala Lumpur / Putrajaya',fed:'Federal holidays only'};
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DEF_WORK={state:'sel',days:[1,2,3,4,5],start:'09:00',end:'18:00',lunchS:'13:00',lunchE:'14:00',friPray:true,off:[],company:''};
+let work={...DEF_WORK,...LS.get('work',{})};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtDate=s=>parseYmd(s).toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+const toHM=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+function holidayMap(){
+  const map={}, st=work.state;
+  for(const [d,n,s] of HOLIDAYS){const sc=s.split(',');if(sc.includes('fed')||sc.includes(st)){(map[d]=map[d]||[]).push(n)}}
+  // replacement day: Sunday holidays move to the next day that is not a holiday (Selangor & KL rule)
+  for(const d of Object.keys(map).sort()){const dt=parseYmd(d);if(dt.getDay()!==0)continue;
+    const r=new Date(dt);do{r.setDate(r.getDate()+1)}while(map[ymd(r)]&&!map[ymd(r)].every(x=>x.endsWith('(replacement)')));
+    (map[ymd(r)]=map[ymd(r)]||[]).push(`${map[d][0].replace('*','')} (replacement)`)}
+  for(const line of String(work.company||'').split('\n')){const m=line.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);if(m)(map[m[1]]=map[m[1]]||[]).push(m[2]+' (company)')}
+  for(const k of work.off||[]){const [d,n]=k.split('|');if(map[d]){map[d]=map[d].filter(x=>x!==n);if(!map[d].length)delete map[d]}}
+  return map;
+}
+const isWorkDay=(d,hm=holidayMap())=>work.days.includes(d.getDay())&&!hm[ymd(d)];
+function adjustSlot(dateStr,time){
+  const hm=holidayMap(); let d=parseYmd(dateStr), t=toMin(time||work.start);
+  const S=toMin(work.start),E=toMin(work.end),LS_=toMin(work.lunchS),LE=toMin(work.lunchE);
+  for(let i=0;i<60;i++){
+    if(!isWorkDay(d,hm)||t>=E-30){d.setDate(d.getDate()+1);t=S;continue}
+    if(t<S)t=S;
+    if(t>=LS_&&t<LE)t=LE;
+    if(work.friPray&&d.getDay()===5&&t>=toMin('12:15')&&t<toMin('14:45'))t=toMin('14:45');
+    if(t>=E-30){d.setDate(d.getDate()+1);t=S;continue}
+    break;
+  }
+  return {date:ymd(d),time:toHM(t)};
+}
+function nextWorkDays(n,from=new Date()){const hm=holidayMap(),out=[],d=new Date(from);d.setDate(d.getDate()+1);while(out.length<n){if(isWorkDay(d,hm))out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
+function calBrief(){
+  const hm=holidayMap(), today=new Date(), lim=new Date();lim.setDate(lim.getDate()+120);
+  const up=Object.keys(hm).sort().filter(d=>d>=ymd(today)&&d<=ymd(lim)).map(d=>`${fmtDate(d)}: ${hm[d].join(', ')}`);
+  return `WORK CALENDAR (Malaysia, ${STATES[work.state]}):
+Today is ${fmtDate(ymd(today))}. Working days: ${work.days.map(i=>DAYN[i]).join(', ')}. Working hours ${work.start} to ${work.end}, lunch ${work.lunchS}–${work.lunchE}${work.friPray?', Friday prayer break 12:15–14:45':''}.
+Holidays in the next 120 days: ${up.length?up.join('; '):'none'}.
+Next 10 working days: ${nextWorkDays(10).map(fmtDate).join(', ')}.
+Plan around holidays (for example slow weeks before Hari Raya or Chinese New Year).`;
+}
+function events(){return LS.get('events',[])}
+function saveEvents(ev){LS.set('events',ev.slice(-500))}
+function parseActions(text){
+  const m=text.match(/ACTIONS_JSON\s*:\s*(\[[\s\S]*?\])/i); if(!m) return {list:[],body:text};
+  let list=[];try{list=JSON.parse(m[1])}catch(e){try{list=JSON.parse(m[1].replace(/,\s*([}\]])/g,'$1'))}catch(e2){}}
+  return {list:Array.isArray(list)?list:[],body:text.replace(m[0],'').replace(/```(json)?\s*```/g,'').trim()};
+}
+function scheduleActions(list,meetingId){
+  const out=[];
+  for(const a of list.slice(0,10)){
+    if(!a||!a.task) continue;
+    const want=/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')?a.date:nextWorkDays(1)[0];
+    const s=adjustSlot(want,a.time), moved=s.date!==want||(a.time&&s.time!==a.time);
+    out.push({id:'a'+Date.now().toString(36)+out.length,kind:'action',date:s.date,time:s.time,title:String(a.task),owner:String(a.owner||''),meetingId,moved});
+  }
+  return out;
+}
+function actionsTable(acts){
+  if(!acts||!acts.length) return '';
+  return `<div class="tool" style="--c:var(--teal)"><div class="toolh">Scheduled actions (working days & hours only)</div><div class="scroll"><table class="tt2"><tr><th>When</th><th>Who</th><th>What</th></tr>${acts.map(a=>`<tr><td>${esc(fmtDate(a.date))} ${esc(a.time)}${a.moved?' <span class="moved">moved to a working slot</span>':''}</td><td>${esc(a.owner)}</td><td>${esc(a.title)}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:6px"><button class="btn" type="button" data-ics="${esc(acts[0].meetingId)}">Add to my calendar (.ics)</button></div></div>`;
+}
+function icsFor(evs){
+  const st=d=>d.replace(/-/g,''), tm=t=>t.replace(':','')+'00', now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Think Tank//EN','CALSCALE:GREGORIAN'];
+  for(const e of evs){const end=toHM(Math.min(toMin(e.time)+60,toMin('23:59')));
+    lines.push('BEGIN:VEVENT',`UID:${e.id}@mythinktank`,`DTSTAMP:${now}`,`DTSTART;TZID=Asia/Kuala_Lumpur:${st(e.date)}T${tm(e.time)}`,`DTEND;TZID=Asia/Kuala_Lumpur:${st(e.date)}T${tm(end)}`,
+      `SUMMARY:${(e.owner?e.owner+': ':'')+e.title}`.replace(/[,;]/g,m=>'\\'+m),'END:VEVENT')}
+  lines.push('END:VCALENDAR'); return lines.join('\r\n');
+}
+function downloadFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const ev=events().filter(x=>x.kind==='action'&&x.meetingId===b.dataset.ics);if(ev.length)downloadFile('thinktank-actions.ics',icsFor(ev),'text/calendar')});
+
+let calYear=new Date().getFullYear(), calSel=null;
+function renderCalendar(){
+  const hm=holidayMap(), ev=events(), today=ymd(new Date()), byDay={};
+  ev.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
+  $('#calYear').textContent=calYear;
+  let h='';
+  for(let m=0;m<12;m++){
+    const first=new Date(calYear,m,1), days=new Date(calYear,m+1,0).getDate();
+    let cells=DAYN.map(d=>`<b>${d[0]}</b>`).join('')+'<i></i>'.repeat(first.getDay());
+    for(let d=1;d<=days;d++){const k=`${calYear}-${pad(m+1)}-${pad(d)}`, dt=new Date(calYear,m,d), es=byDay[k]||[];
+      const cls=[hm[k]?'hol':'',!work.days.includes(dt.getDay())?'rest':'',k===today?'today':'',k===calSel?'sel':''].join(' ');
+      cells+=`<button type="button" class="${cls}" data-day="${k}" title="${esc((hm[k]||[]).join(', '))}">${d}${es.some(e=>e.kind==='meeting')?'<span class="dm"></span>':''}${es.some(e=>e.kind==='action')?'<span class="da"></span>':''}</button>`}
+    h+=`<div class="mon"><div class="mn">${first.toLocaleDateString('en-MY',{month:'long'})}</div><div class="mg">${cells}</div></div>`;
+  }
+  $('#calGrid').innerHTML=h;
+  // side list
+  let side='';
+  if(calSel){
+    const es=byDay[calSel]||[];
+    side=`<h4>${esc(fmtDate(calSel))}</h4>${hm[calSel]?`<p class="holn">${esc(hm[calSel].join(', '))}</p>`:''}${!work.days.includes(parseYmd(calSel).getDay())?'<p class="note">Rest day</p>':''}`+
+      (es.length?es.sort((a,b)=>a.time.localeCompare(b.time)).map(e=>`<div class="ev ${e.kind}"><b>${esc(e.time)}</b> ${esc(e.kind==='meeting'?'Meeting: ':'')}${esc(e.owner?e.owner+': ':'')}${esc(e.title)}${e.meetingId?` <button type="button" class="lnk" data-open="${esc(e.meetingId)}">open minutes</button>`:''}</div>`).join(''):'<p class="note">Nothing planned.</p>');
+  } else {
+    const up=ev.filter(e=>e.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,12);
+    const hol=Object.keys(hm).sort().filter(d=>d>=today).slice(0,6);
+    side=`<h4>Coming up</h4>${up.length?up.map(e=>`<div class="ev ${e.kind}"><b>${esc(fmtDate(e.date))} ${esc(e.time)}</b><br>${esc(e.owner?e.owner+': ':'')}${esc(e.title)}</div>`).join(''):'<p class="note">No meetings or actions yet. Actions from each meeting appear here.</p>'}
+      <h4>Next holidays</h4>${hol.map(d=>`<div class="ev hol">${esc(fmtDate(d))} · ${esc(hm[d].join(', '))}</div>`).join('')||'<p class="note">No holiday data after Dec 2027.</p>'}`;
+  }
+  $('#calSide').innerHTML=side;
+}
+$('#btnCal').onclick=()=>{calSel=null;renderCalendar();$('#dlgCal').showModal()};
+$('#btnCloseC').onclick=()=>$('#dlgCal').close();
+$('#calPrev').onclick=()=>{calYear--;renderCalendar()};
+$('#calNext').onclick=()=>{calYear++;renderCalendar()};
+$('#calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;calSel=b.dataset.day===calSel?null:b.dataset.day;renderCalendar()});
+$('#calSide').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const mt=LS.get('history',[]).find(x=>String(x.id)===b.dataset.open);if(mt){$('#dlgCal').close();load(mt)}});
+$('#btnIcsAll').onclick=()=>{const ev=events().filter(e=>e.date>=ymd(new Date()));if(ev.length)downloadFile('thinktank-calendar.ics',icsFor(ev),'text/calendar')};
+
+/* work-calendar settings */
+function renderWorkSettings(){
+  $('#wState').innerHTML=Object.entries(STATES).map(([k,v])=>`<option value="${k}" ${work.state===k?'selected':''}>${v}</option>`).join('');
+  $('#wDays').innerHTML=DAYN.map((d,i)=>`<label><input type="checkbox" value="${i}" ${work.days.includes(i)?'checked':''}> ${d}</label>`).join('');
+  ['start','end','lunchS','lunchE'].forEach(k=>$('#w_'+k).value=work[k]); $('#wFri').checked=work.friPray; $('#wCompany').value=work.company||'';
+  const all={};for(const [d,n,s] of HOLIDAYS){const sc=s.split(',');if(sc.includes('fed')||sc.includes(work.state))all[d+'|'+n]=[d,n]}
+  $('#wHol').innerHTML=Object.entries(all).map(([k,[d,n]])=>`<label><input type="checkbox" data-hol="${esc(k)}" ${(work.off||[]).includes(k)?'':'checked'}> ${esc(fmtDate(d))} · ${esc(n)}</label>`).join('');
+}
+function readWorkSettings(){
+  work.state=$('#wState').value; work.days=[...document.querySelectorAll('#wDays input:checked')].map(i=>+i.value);
+  if(!work.days.length) work.days=[1,2,3,4,5];
+  ['start','end','lunchS','lunchE'].forEach(k=>work[k]=$('#w_'+k).value||DEF_WORK[k]); work.friPray=$('#wFri').checked; work.company=$('#wCompany').value;
+  work.off=[...document.querySelectorAll('#wHol input[data-hol]')].filter(i=>!i.checked).map(i=>i.dataset.hol);
+  LS.set('work',work);
+}
+$('#wState').addEventListener('change',()=>{work.state=$('#wState').value;renderWorkSettings()});
+
+/* ================= BACKUP & RESTORE ================= */
+$('#btnBackup').onclick=()=>{
+  const data={app:'my-think-tank',version:1,saved:new Date().toISOString(),items:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tt_'))data.items[k]=localStorage.getItem(k)}
+  if(!$('#bkKeys').checked) delete data.items.tt_keys;
+  downloadFile(`thinktank-backup-${ymd(new Date())}.json`,JSON.stringify(data),'application/json');
+  $('#bkNote').textContent=`Backup saved (${Object.keys(data.items).length} items${$('#bkKeys').checked?', with API keys':', without API keys'}).`;
+};
+let pendingRestore=null;
+$('#btnRestore').onclick=()=>$('#bkFile').click();
+$('#bkFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{const d=JSON.parse(await f.text()); if(d.app!=='my-think-tank'||!d.items) throw new Error('not a Think Tank backup');
+    pendingRestore=d; const n=(JSON.parse(d.items.tt_history||'[]')).length;
+    $('#bkNote').innerHTML=`Backup from ${esc(new Date(d.saved).toLocaleString('en-MY'))}: ${n} meetings${d.items.tt_keys?', with API keys':''}. This replaces the settings and history on this device. <button class="btn primary" type="button" id="btnRestoreGo">Restore now</button>`;
+    $('#btnRestoreGo').onclick=()=>{for(const [k,v] of Object.entries(pendingRestore.items)) if(k.startsWith('tt_')) try{localStorage.setItem(k,v)}catch(err){} location.reload()};
+  }catch(err){$('#bkNote').textContent='Could not read this file: '+err.message}
+});
 
 /* ================= INIT ================= */
 $('#btnStart').onclick=start;

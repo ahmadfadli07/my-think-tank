@@ -18,6 +18,15 @@ Open the GitHub Pages link, then:
 
 The installed app opens in its own window and still works offline in demo mode.
 
+## Calendar, brief and backup
+
+- **Meeting brief**: after each meeting the Chairman writes a short report (100 words max) at the top of the minutes. Use **Copy** to paste it into WhatsApp or email.
+- **Calendar**: the header **Calendar** button shows a full-year view with Malaysian public holidays (Selangor or Kuala Lumpur), rest days, meetings and action dates. Actions from each meeting are placed on working days and hours only. Export them to Google Calendar or Outlook as an `.ics` file.
+- **Working calendar** (Settings): set your working days, hours, lunch break, Friday prayer break, which public holidays you observe, and company holidays.
+- **Backup & restore** (Settings): download one JSON file with your settings and history, then restore it on another device. API keys are left out unless you tick the box.
+
+Holiday dates follow the Prime Minister's Department list for 2027. Islamic holidays marked * may change after the official sighting.
+
 ## AI keys
 Without keys the app runs in demo mode. Add API keys in **Settings** (saved in your browser only). Free tiers: Gemini, Groq, OpenRouter.
 
