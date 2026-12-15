@@ -758,7 +758,7 @@ $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* ================= 3D SCENE ================= */
 const room=$('#room');
 let renderer,scene,camera,world,seatGroup,plumbob,ready=false,people={};
-let azim=Math.PI/4, focus=4, speaker=null, SP=null, reserved=new Set(), lastT=0, actClock=0, sun=null, camZoom=.62, npcs=[], zoneTags=[], ISL={cx:0,cz:0,r:10}, robot=null;
+let azim=Math.PI/4, focus=4, speaker=null, SP=null, reserved=new Set(), lastT=0, actClock=0, sun=null, camZoom=.62, npcs=[], zoneTags=[], ISL={cx:0,cz:0,r:10}, robot=null, traffic=null;
 const overlays={};
 const SEAT_ARM=-1.3;
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.92,metalness:0,...o});
@@ -821,22 +821,27 @@ function car(x,z,rot,c){
   const g=new THREE.Group(); g.position.set(x,.43,z); g.rotation.y=rot;
   g.add(box(.95,.36,1.9,c,0,.36,0)); g.add(box(.82,.32,1.05,'#cfeaf2',0,.7,-.1)); g.add(box(.86,.05,1.1,c,0,.88,-.1));
   [[-.47,.6],[.47,.6],[-.47,-.6],[.47,-.6]].forEach(([wx,wz])=>{const w=mesh(new THREE.CylinderGeometry(.18,.18,.14,10),mat('#25282e'),wx,.18,wz);w.rotation.z=Math.PI/2;g.add(w)});
-  g.add(box(.7,.08,.04,'#fff3c4',0,.4,.96,false)); world.add(g);
+  g.add(box(.7,.08,.04,'#fff3c4',0,.4,.96,false)); world.add(g); return g;
 }
 function plant(x,z,s=1){world.add(mesh(new THREE.CylinderGeometry(.16*s,.12*s,.3*s,7),mat('#d9825b'),x,.57,z));const f=mesh(jitter(new THREE.IcosahedronGeometry(.3*s,0),.05),mat('#5fa45a'),x,.9*s+.35,z);world.add(f)}
 function zone(text,x,y,z){const el=document.createElement('div');el.className='ov zone';el.textContent=text;room.appendChild(el);zoneTags.push({el,v:new THREE.Vector3(x,y,z)})}
 function buildIsland(a,b){
-  world.clear(); npcs=[]; npcSeed=7; zoneTags.forEach(z=>z.el.remove()); zoneTags=[]; if(robot){robot.tag.remove();robot.say.remove();robot=null}
+  world.clear(); npcs=[]; traffic=null; npcSeed=7; zoneTags.forEach(z=>z.el.remove()); zoneTags=[]; if(robot){robot.tag.remove();robot.say.remove();robot=null}
   const dw=a*2+3.2, dd=b*2+3.6, hx=dw/2, hz=dd/2;
   const XT=-hx-3.6, X0=XT-3.2, CUB0=hx+1.3, CUB1=hx+8.5, Z0=-hz, AZ=hz+.7, ZO=hz+1.25, ZL=hz+6.3, WH0=hx+1.05, WH1=CUB1, WZ=ZO+.55, WD=ZO+2.2, PZ1=ZL+5.4;
   focus=Math.max(dw,dd)*.62+.6;
-  const cx=(X0+WH1)/2, cz=(Z0+PZ1)/2, rx=(WH1-X0)/2+2.4, rz=(PZ1-Z0)/2+2.6;
-  ISL={cx,cz,r:Math.max(rx,rz),rx,rz};
+  // bigger land: hills at the back (-x, -z), main road in front (+z)
+  const RZ0=PZ1+1.4, RZ1=RZ0+3.0, bx0=X0-12, bx1=WH1+7, bz0=Z0-12, bz1=RZ1+5.5;
+  const cx=(bx0+bx1)/2, cz=(bz0+bz1)/2, rx=(bx1-bx0)/2, rz=(bz1-bz0)/2;
+  ISL={cx,cz,r:Math.max(rx,rz)*.92,rx,rz};
+  const sq=g=>{const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),r=Math.hypot(x,z);if(r<1e-4)continue;const c=x/r,sn=z/r;P.setX(i,r*Math.sign(c)*Math.sqrt(Math.abs(c)));P.setZ(i,r*Math.sign(sn)*Math.sqrt(Math.abs(sn)))}g.computeVertexNormals();return g};
+  const inLand=(x,z,k=1)=>Math.pow(Math.abs((x-cx)/rx),4)+Math.pow(Math.abs((z-cz)/rz),4)<k;
+  const chord=z=>cx+rx*Math.pow(Math.max(0,1-Math.pow(Math.abs((z-cz)/rz),4)),.25);
   // pulau
-  const rock=mesh(jitter(new THREE.CylinderGeometry(1,.82,2.6,16,2),.035),mat('#efbfa8'),cx,-1.15,cz); rock.scale.set(rx,1,rz); world.add(rock);
-  const rock2=mesh(jitter(new THREE.CylinderGeometry(.82,.45,1.8,12,1),.05),mat('#e4ab94'),cx,-3.2,cz); rock2.scale.set(rx,1,rz); world.add(rock2);
-  const grass=mesh(new THREE.CylinderGeometry(1.008,1,.36,16),mat('#a3c75c'),cx,.21,cz); grass.scale.set(rx,1,rz); world.add(grass);
-  for(let i=0;i<18;i++){const t=i/18*Math.PI*2+prand()*.3,f=1.18+prand()*.5,sz=.4+prand()*1.2;
+  const rock=mesh(jitter(sq(new THREE.CylinderGeometry(1,.86,2.6,48,2)),.02),mat('#efbfa8'),cx,-1.15,cz); rock.scale.set(rx,1,rz); world.add(rock);
+  const rock2=mesh(jitter(sq(new THREE.CylinderGeometry(.86,.5,1.8,40,1)),.03),mat('#e4ab94'),cx,-3.2,cz); rock2.scale.set(rx,1,rz); world.add(rock2);
+  const grass=mesh(sq(new THREE.CylinderGeometry(1.004,1,.36,48)),mat('#a3c75c'),cx,.21,cz); grass.scale.set(rx,1,rz); world.add(grass);
+  for(let i=0;i<22;i++){const t=i/22*Math.PI*2+prand()*.3,f=.95+prand()*.2,sz=.5+prand()*1.4;
     const r=mesh(jitter(new THREE.DodecahedronGeometry(sz,0),.25),mat(i%3?'#f0c3ae':'#e7ad97'),cx+Math.cos(t)*rx*f,-2.5,cz+Math.sin(t)*rz*f);r.scale.y=.55;world.add(r)}
   // lantai
   const fl=(x0,x1,z0,z1,c,y=.29)=>world.add(box(x1-x0,.24,z1-z0,c,(x0+x1)/2,y,(z0+z1)/2));
@@ -944,16 +949,47 @@ function buildIsland(a,b){
   lorry.add(box(1.2,1.4,2.6,'#fbf6ee',0,1.1,.4)); lorry.add(box(1.15,.9,1.0,'#3a7bd5',0,.85,-1.5)); lorry.add(box(1.0,.4,.05,'#cfeaf2',0,1.05,-2.01,false));
   [[-.6,-1.4],[.6,-1.4],[-.6,.9],[.6,.9],[-.6,1.4],[.6,1.4]].forEach(([x,z])=>{const w=mesh(new THREE.CylinderGeometry(.22,.22,.16,10),mat('#25282e'),x,.22,z);w.rotation.z=Math.PI/2;lorry.add(w)}); world.add(lorry);
   for(let x=X0+1;x<WH1;x+=2.6){world.add(mesh(new THREE.CylinderGeometry(.04,.04,2.2,6),mat('#555'),x,1.5,PZ1+.2));world.add(box(.5,.08,.2,'#fff3c4',x,2.6,PZ1+.1,false))}
-  // pokok keliling pulau
-  const n=Math.round((rx+rz)*1.6);
-  for(let i=0;i<n;i++){const t=i/n*Math.PI*2+.1, x=cx+Math.cos(t)*(rx-.9), z=cz+Math.sin(t)*(rz-.9);
-    if(x>X0-.7&&x<WH1+.7&&z>Z0-.7&&z<PZ1+.7) continue;
-    const sc=.8+((i*37)%10)/22;
-    if(i%2){world.add(mesh(new THREE.CylinderGeometry(.06,.08,.4,5),mat('#8a5a3c'),x,.55,z));const c=mesh(new THREE.ConeGeometry(.32,1.7,6),mat('#4f9a59'),x,.75+.85*sc,z);c.scale.set(sc,sc,sc);world.add(c)}
+  // bukit di belakang
+  const hills=[], HC=['#8cc063','#7ab356','#6aa84f','#93c46a','#5f9e4a'];
+  const hill=(x,z,w,h,d,ci)=>{const m=mesh(jitter(new THREE.SphereGeometry(1,9,5,0,Math.PI*2,0,Math.PI/2),.1),mat(HC[ci%HC.length]),x,.2,z);m.scale.set(w,h,d);world.add(m);hills.push([x,z,Math.max(w,d)]);
+    if(h>2.4){const cap=mesh(jitter(new THREE.IcosahedronGeometry(1,0),.1),mat('#e9f0e4'),x,.2+h*.95,z);cap.scale.set(w*.16,h*.1,d*.16);world.add(cap)}};
+  let hi=0;
+  for(let x=bx0+3.5;x<bx1-3;x+=3.4+prand()*1.4){const back=1-(x-bx0)/(bx1-bx0);hill(x,Z0-8.6-prand()*1.2,2.8+prand()*1.2,1.3+back*2.6+prand()*1,2.4+prand()*.8,hi++)}
+  for(let z=Z0-3.5;z<ZL+1;z+=3.4+prand()*1.4){const back=1-(z-bz0)/(bz1-bz0);hill(X0-8.6-prand()*1.2,z,2.4+prand()*.8,1.1+back*2.4+prand()*.9,2.8+prand()*1.2,hi++)}
+  hill(bx0+3.6,bz0+3.6,3.6,5,3.6,2); hill(bx0+7.4,bz0+2.8,2.8,3.8,2.6,0); hill(bx0+2.8,bz0+7.6,2.6,3.6,3,4);
+  // jalan utama + lintasan
+  const rxL=Math.min(chord(RZ0),chord(RZ1)), rx0=2*cx-rxL+.3, rx1=rxL-.3, RW=rx1-rx0, XC=hx+.7;
+  world.add(box(RW,.24,RZ0-PZ1,'#d4d0c8',(rx0+rx1)/2,.3,(PZ1+RZ0)/2));
+  world.add(box(RW,.24,RZ1-RZ0,'#4a505b',(rx0+rx1)/2,.31,(RZ0+RZ1)/2));
+  world.add(box(RW,.06,.14,'#bfbab0',(rx0+rx1)/2,.45,RZ0)); world.add(box(RW,.06,.14,'#bfbab0',(rx0+rx1)/2,.45,RZ1));
+  for(let x=rx0+.6;x<rx1-.6;x+=1.4) if(Math.abs(x-XC)>1.6) world.add(box(.7,.015,.08,'#f6f1d8',x,.435,(RZ0+RZ1)/2,false));
+  for(let z=RZ0+.25;z<RZ1-.1;z+=.45) world.add(box(1.5,.015,.26,'#ffffff',XC,.435,z,false));
+  [[XC-1.1,RZ0+.75],[XC+1.1,RZ1-.75]].forEach(([x,z])=>world.add(box(.08,.015,1.3,'#ffffff',x,.435,z,false)));
+  const LM={r:mat('#ff4d4d',{emissive:'#ff2a2a',emissiveIntensity:0}),y:mat('#ffc83a',{emissive:'#ffb000',emissiveIntensity:0}),g:mat('#4be08a',{emissive:'#1fd16a',emissiveIntensity:0})};
+  [[XC-1.4,RZ0-.35,0],[XC+1.4,RZ1+.35,Math.PI]].forEach(([x,z,ry])=>{
+    world.add(mesh(new THREE.CylinderGeometry(.05,.06,1.9,6),mat('#3b4150'),x,1.35,z));
+    const hd=new THREE.Group(); hd.position.set(x,2.45,z); hd.rotation.y=ry+Math.PI/2; world.add(hd);
+    hd.add(box(.26,.7,.22,'#2b2f38',0,0,0,false));
+    [['r',.22],['y',0],['g',-.22]].forEach(([k,y])=>{[-1,1].forEach(sd=>hd.add(mesh(new THREE.SphereGeometry(.075,8,6),LM[k],0,y,sd*.115,false)))});
+  });
+  traffic={LM,t:0,phase:'g',XC,cars:[],lanes:[{z:RZ0+.75,dir:1,x0:rx0,x1:rx1},{z:RZ1-.75,dir:-1,x0:rx0,x1:rx1}]};
+  const TC=['#e85d5d','#ffffff','#3a7bd5','#f2b134','#2b2d33','#3d9970','#9aa4ad','#b06ad9'];
+  for(let i=0;i<7;i++){const L=traffic.lanes[i%2], g=car(0,L.z,L.dir>0?Math.PI/2:-Math.PI/2,TC[i%TC.length]);
+    traffic.cars.push({g,L,x:L.x0+(L.x1-L.x0)*((i*0.29+prand()*.1)%1),v:0,max:1.8+prand()*.9})}
+  // pokok: kawasan rumput (bukan di jalan, pejabat atau bukit)
+  let tries=0,placed=0;
+  while(placed<40&&tries<1200){tries++;
+    const x=bx0+prand()*(bx1-bx0), z=bz0+prand()*(bz1-bz0);
+    if(!inLand(x,z,.8)) continue;
+    if(x>X0-1&&x<WH1+1&&z>Z0-1&&z<RZ1+.7) continue;
+    const lawn=x>X0-6.5&&x<WH1+4&&z>Z0-6.5&&z<RZ1+3; if(lawn&&prand()<.88) continue;
+    if(hills.some(([hx_,hz_,r])=>Math.hypot(x-hx_,z-hz_)<r*.95)) continue;
+    const sc=.75+prand()*.55; placed++;
+    if(placed%2){world.add(mesh(new THREE.CylinderGeometry(.06,.08,.4,5),mat('#8a5a3c'),x,.55,z));const c=mesh(new THREE.ConeGeometry(.32,1.7,6),mat('#4f9a59'),x,.75+.85*sc,z);c.scale.set(sc,sc,sc);world.add(c)}
     else{world.add(mesh(new THREE.CylinderGeometry(.07,.09,.5,5),mat('#8a5a3c'),x,.6,z));const tr=mesh(jitter(new THREE.IcosahedronGeometry(.55,0),.1),mat('#82c165'),x,1.25,z);tr.scale.set(sc,sc,sc);world.add(tr)}}
   // label zon
   zone('Meeting Room',0,2.3,Z0+.3); zone('Toilets',Tx,2.3,Z0+1.2); zone('Pantry',XT+1.1,2.3,PZc); zone('Work Area',(CUB0+CUB1)/2,2.4,Z0+2.2);
-  zone('Waiting Room',X0+2,1.9,ZO+2.4); zone('Warehouse',(WH0+WH1)/2,3.9,WZ+.3); zone('Parking',(X0+WH1)/2,1.4,PZ1-.3);
+  zone('Waiting Room',X0+2,1.9,ZO+2.4); zone('Warehouse',(WH0+WH1)/2,3.9,WZ+.3); zone('Parking',(X0+WH1)/2,1.4,PZ1-.3); zone('Main Road',rx0+3,1.2,(RZ0+RZ1)/2);
   // titik laluan
   SP={A:a+1.15,B:b+1.2,dw,dd,AZ,ZO,
     doorIn:[-hx+.8,hz-.55],doorOut:[-hx+.8,AZ],C:[hx+.7,AZ],
@@ -1113,10 +1149,28 @@ function loop(t){
   for(const k in overlays){const o=overlays[k];place(o.el,o.id,o.lift)}
   for(const n of npcs) animNPC(n,dt,time,calm);
   if(robot) animRobot(dt,time,calm);
+  if(traffic) animTraffic(calm?0:dt);
   const W=room.clientWidth,H=room.clientHeight;
   for(const zt of zoneTags){const v=zt.v.clone().project(camera);if(Math.abs(v.x)>1||Math.abs(v.y)>1){zt.el.style.visibility='hidden';continue}
     zt.el.style.visibility='';zt.el.style.transform=`translate(${(v.x+1)/2*W-zt.el.offsetWidth/2}px,${(1-v.y)/2*H}px)`}
   renderer.render(scene,camera);
+}
+function animTraffic(dt){
+  const T=traffic; T.t+=dt;
+  const cyc=T.t%18, ph=cyc<9?'g':cyc<11.5?'y':'r';
+  for(const k of ['r','y','g']) T.LM[k].emissiveIntensity=k===ph?1.1:0;
+  T.phase=ph;
+  for(const c of T.cars){
+    const L=c.L, d=L.dir, stop=T.XC-d*1.55;
+    let target=c.max;
+    const toStop=(stop-c.x)*d;
+    if(ph!=='g'&&toStop>-.05&&toStop<3.2) target=Math.min(target,Math.max(0,(toStop-.05)*1.2));
+    for(const o of T.cars){if(o===c||o.L!==L)continue;const gap=(o.x-c.x)*d;if(gap>0&&gap<3.4)target=Math.min(target,Math.max(0,(gap-2.1)*1.3))}
+    c.v+=(target-c.v)*Math.min(1,dt*3); c.x+=c.v*d*dt;
+    if(d>0&&c.x>L.x1) c.x=L.x0; if(d<0&&c.x<L.x0) c.x=L.x1;
+    const edge=Math.min(c.x-L.x0,L.x1-c.x), s=Math.max(.01,Math.min(1,edge/1.2));
+    c.g.position.x=c.x; c.g.scale.set(s,s,s);
+  }
 }
 function robotTag(label){robot.tag.innerHTML=`Robo <i>· ${esc(label)}</i>`}
 function robotSay(text,t){robot.say.textContent=text;robot.say.style.display='block';robot.sayT=t}
