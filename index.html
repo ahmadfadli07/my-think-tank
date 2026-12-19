@@ -308,7 +308,7 @@ dialog::backdrop{background:rgba(20,40,40,.45)}
     <details class="hold"><summary>Public holidays your company observes</summary><div class="wdays col" id="wHol"></div>
       <p class="note">Untick any holiday your company works on (for example Christmas). Source: Prime Minister's Department list for 2027; dates marked * may change. Sunday holidays get the next day as a replacement.</p></details>
     <label class="note" for="wCompany">Company holidays or shutdown days, one per line as YYYY-MM-DD Name</label>
-    <textarea id="wCompany" style="min-height:60px" placeholder="2027-03-12 Raya extra day off"></textarea>
+    <textarea id="wCompany" style="min-height:60px" placeholder="2027-03-12 Eid extra day off"></textarea>
     <h3>Backup & restore</h3>
     <div class="row"><button class="btn" type="button" id="btnBackup">Download backup</button><button class="btn" type="button" id="btnRestore">Restore from file</button>
       <label><input type="checkbox" id="bkKeys"> Include API keys</label></div>
@@ -546,7 +546,7 @@ const PRESETS=[
  ['Everyone',null]
 ];
 const VOTE_LABEL={AGREE:'Agree',DISAGREE:'Disagree',CONDITIONAL:'Conditional'};
-const LANGS={en:'Simple English',ms:'Bahasa Malaysia + English (KL style)'};
+const LANGS={en:'Simple English'};
 
 /* ================= STATE ================= */
 const LS={get(k,d){try{const v=localStorage.getItem('tt_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tt_'+k,JSON.stringify(v))}catch(e){}}};
@@ -564,7 +564,7 @@ let attendM=new Set(LS.get('attendM3',['m_opus','m_sonnet','m_haiku']));
 let chairM=LS.get('chairM3','m_fable');
 let modelRole=LS.get('mroles3',{m_opus:'cfo',m_sonnet:'risk',m_haiku:'sales'});
 let mtype=LS.get('mtype','deal'), docState={}, extraDocs=[], forceStart=false;
-let meeting=null, stopFlag=false, running=false, lang=LS.get('lang','en');
+let meeting=null, stopFlag=false, running=false, lang='en';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -802,12 +802,12 @@ const SHIRTS=['#5a7bd8','#e07a5f','#3d9970','#f2b134','#8e6bbf','#4a5568','#2a9d
 let npcSeed=7; const prand=()=>{npcSeed=(npcSeed*16807)%2147483647;return npcSeed/2147483647};
 const pick=a=>a[Math.floor(prand()*a.length)];
 const GROUPS=[
-  ()=>({skin:pick(['#c68a5e','#d39a6c','#e0aa7c']),hair:'hijab',hc:pick(SHIRTS),lips:1}),                               // wanita Melayu
-  ()=>({skin:pick(['#c68a5e','#a8714a','#bf8559']),hair:pick(['short','short','kopiah','cap']),beard:prand()<.3?1:0}),    // lelaki Melayu
-  ()=>({skin:pick(['#f1cda9','#f0caa6','#e9c29b']),hair:pick(['bob','bun','ponytail','long']),hc:pick(['#1d1a17','#3a2618']),lips:1}), // wanita Cina
-  ()=>({skin:pick(['#f1cda9','#f0caa6','#e9c29b']),hair:'short',glasses:prand()<.4?1:0}),                                  // lelaki Cina
-  ()=>({skin:pick(['#8a5a3c','#7d5236','#9a6644']),hair:pick(['long','bun','ponytail']),hc:'#151010',lips:1,bindi:prand()<.5?1:0}), // wanita India
-  ()=>({skin:pick(['#8a5a3c','#7d5236','#6f4a32']),hair:'short',mustache:prand()<.6?1:0})                                 // lelaki India
+  ()=>({skin:pick(['#c68a5e','#d39a6c','#e0aa7c']),hair:'hijab',hc:pick(SHIRTS),lips:1}),                               // Malay woman
+  ()=>({skin:pick(['#c68a5e','#a8714a','#bf8559']),hair:pick(['short','short','kopiah','cap']),beard:prand()<.3?1:0}),    // Malay man
+  ()=>({skin:pick(['#f1cda9','#f0caa6','#e9c29b']),hair:pick(['bob','bun','ponytail','long']),hc:pick(['#1d1a17','#3a2618']),lips:1}), // Chinese woman
+  ()=>({skin:pick(['#f1cda9','#f0caa6','#e9c29b']),hair:'short',glasses:prand()<.4?1:0}),                                  // Chinese man
+  ()=>({skin:pick(['#8a5a3c','#7d5236','#9a6644']),hair:pick(['long','bun','ponytail']),hc:'#151010',lips:1,bindi:prand()<.5?1:0}), // Indian woman
+  ()=>({skin:pick(['#8a5a3c','#7d5236','#6f4a32']),hair:'short',mustache:prand()<.6?1:0})                                 // Indian man
 ];
 function randLook(){const g=pick(GROUPS)();return {hc:g.hair==='kopiah'?'#f7f3ea':'#1d1a17',shirt:pick(SHIRTS),...g}}
 function addNPC(x,z,rotY,kind,opts={}){
@@ -837,18 +837,18 @@ function buildIsland(a,b){
   const sq=g=>{const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),r=Math.hypot(x,z);if(r<1e-4)continue;const c=x/r,sn=z/r;P.setX(i,r*Math.sign(c)*Math.sqrt(Math.abs(c)));P.setZ(i,r*Math.sign(sn)*Math.sqrt(Math.abs(sn)))}g.computeVertexNormals();return g};
   const inLand=(x,z,k=1)=>Math.pow(Math.abs((x-cx)/rx),4)+Math.pow(Math.abs((z-cz)/rz),4)<k;
   const chord=z=>cx+rx*Math.pow(Math.max(0,1-Math.pow(Math.abs((z-cz)/rz),4)),.25);
-  // pulau
+  // island
   const rock=mesh(jitter(sq(new THREE.CylinderGeometry(1,.86,2.6,48,2)),.02),mat('#efbfa8'),cx,-1.15,cz); rock.scale.set(rx,1,rz); world.add(rock);
   const rock2=mesh(jitter(sq(new THREE.CylinderGeometry(.86,.5,1.8,40,1)),.03),mat('#e4ab94'),cx,-3.2,cz); rock2.scale.set(rx,1,rz); world.add(rock2);
   const grass=mesh(sq(new THREE.CylinderGeometry(1.004,1,.36,48)),mat('#a3c75c'),cx,.21,cz); grass.scale.set(rx,1,rz); world.add(grass);
   for(let i=0;i<22;i++){const t=i/22*Math.PI*2+prand()*.3,f=.95+prand()*.2,sz=.5+prand()*1.4;
     const r=mesh(jitter(new THREE.DodecahedronGeometry(sz,0),.25),mat(i%3?'#f0c3ae':'#e7ad97'),cx+Math.cos(t)*rx*f,-2.5,cz+Math.sin(t)*rz*f);r.scale.y=.55;world.add(r)}
-  // lantai
+  // floor
   const fl=(x0,x1,z0,z1,c,y=.29)=>world.add(box(x1-x0,.24,z1-z0,c,(x0+x1)/2,y,(z0+z1)/2));
   fl(X0,CUB1,Z0,ZO,'#e6dfd3'); fl(X0,hx+.4,ZO,ZL,'#f1e7d8'); fl(hx+.4,WH0,ZO,ZL,'#e6dfd3'); fl(WH0,WH1,ZO,ZL,'#c9cdd2');
   fl(X0,WH1,ZL+.05,PZ1,'#5d6470',.31);
   fl(XT,-hx,Z0,Z0+2.6,'#d6eef0',.295); fl(X0,XT,Z0,AZ+.3,'#b98b62',.295);
-  // bilik mesyuarat
+  // meeting room
   world.add(box(dw+.3,.2,dd+.3,'#2fa79b',0,.25,0)); world.add(box(dw,.24,dd,'#f6ead8',0,.3,0));
   for(let x=-hx+1;x<hx;x+=1.4) world.add(box(.04,.02,dd,'#e6d6bf',x,.43,0,false));
   const WALL=1.5, wy=h=>.41+h/2;
@@ -861,19 +861,19 @@ function buildIsland(a,b){
   world.add(mesh(new THREE.BoxGeometry(.06,1.4,dd),glass,hx,1.11,0,false)); world.add(box(.1,.08,dd,'#2fa79b',hx,1.83,0,false));
   world.add(mesh(new THREE.BoxGeometry(dw-1.5,1.4,.06),glass,hx-(dw-1.5)/2,1.11,hz,false)); world.add(box(dw-1.5,.08,.1,'#2fa79b',hx-(dw-1.5)/2,1.83,hz,false));
   world.add(box(.1,1.45,.1,'#2fa79b',-hx+1.5,1.13,hz,false));
-  // meja mesyuarat
+  // meeting table
   const top=mesh(new THREE.CylinderGeometry(1,1,.16,28),mat('#d99d6c'),0,1.12,0); top.scale.set(a,1,b); world.add(top);
   const edge=mesh(new THREE.CylinderGeometry(1,1,.08,28),mat('#b97a4c'),0,1.01,0); edge.scale.set(a*1.01,1,b*1.01); world.add(edge);
   world.add(mesh(new THREE.CylinderGeometry(.35,.6,.7,8),mat('#b97a4c'),0,.7,0));
   world.add(mesh(new THREE.CylinderGeometry(.14,.18,.3,7),mat('#2fa79b'),0,1.35,0));
   world.add(mesh(jitter(new THREE.IcosahedronGeometry(.25,0),.06),mat('#ef8466'),0,1.62,0));
-  // tandas
+  // restrooms
   const TZ=Z0+2.6, Tx=(XT+(-hx))/2;
   wX(XT,-hx-.11,TZ); wZ(Z0,TZ-.1,Tx,WALL,'#e8f4f5');
   [Tx-.75,Tx+.75].forEach((x,i)=>{world.add(box(.7,1.15,.05,i?'#3a7bd5':'#e85d8f',x,1,TZ+.12,false));world.add(mesh(new THREE.CircleGeometry(.1,12),mat('#ffffff'),x,1.75,TZ+.15,false));
     world.add(mesh(new THREE.CylinderGeometry(.18,.15,.35,10),mat('#ffffff'),x,.6,Z0+.5));world.add(box(.38,.4,.14,'#ffffff',x,.75,Z0+.22))});
   world.add(box(.9,.08,.45,'#ffffff',XT+.5,1.05,TZ-1.2)); world.add(box(.06,.45,.6,'#bfe3ee',XT+.14,1.5,TZ-1.2,false));
-  // pantry: sebelah tandas
+  // pantry beside the restrooms
   const PZc=TZ+1.95;
   world.add(box(.55,.72,2.0,'#fbf6ee',XT+.38,.78,PZc)); world.add(box(.6,.06,2.06,'#2fa79b',XT+.38,1.17,PZc));
   world.add(box(.3,.48,.3,'#e9eef2',XT+.38,1.44,PZc-.55)); world.add(mesh(new THREE.CylinderGeometry(.14,.14,.4,8),mat('#7fd3f0',{transparent:true,opacity:.85}),XT+.38,1.88,PZc-.55));
@@ -882,7 +882,7 @@ function buildIsland(a,b){
   world.add(box(.6,1.6,.56,'#e9eef2',-hx-.42,1.21,TZ+.45));
   world.add(mesh(new THREE.CylinderGeometry(.36,.36,.05,12),mat('#d99d6c'),-hx-.75,1.1,PZc+.4)); world.add(mesh(new THREE.CylinderGeometry(.06,.06,.65,6),mat('#555'),-hx-.75,.75,PZc+.4));
   [-.45,.45].forEach(d=>world.add(mesh(new THREE.CylinderGeometry(.16,.14,.5,8),mat('#ef8466'),-hx-.75+d,.67,PZc+.4)));
-  // ruang kerja: pod 4 meja
+  // workspace: four-desk pod
   const pod=(pcx,pcz)=>{
     world.add(box(3.3,.8,.06,'#86bdb4',pcx,1.22,pcz)); world.add(box(.06,.8,1.7,'#86bdb4',pcx,1.22,pcz));
     [-1,1].forEach(sx=>[-1,1].forEach(sz=>{
@@ -895,7 +895,7 @@ function buildIsland(a,b){
     }));
   };
   for(let pcz=Z0+1.6;pcz+1.5<hz+.25;pcz+=3.2) for(let pcx=CUB0+1.85;pcx+1.6<CUB1;pcx+=3.7) pod(pcx,pcz);
-  // surau (belakang) + bilik bos (depan), kedua-dua kecil
+  // prayer room (back) and director's room (front), both small
   const SZ=Z0+3.45;
   wZ(Z0,TZ+.05,XT); wZ(TZ+.8,AZ+.3,XT); wX(X0,XT,SZ);
   world.add(box(XT-X0-.2,.02,SZ-Z0-.3,'#2f8f6a',(X0+XT)/2,.43,(Z0+SZ)/2,false));
@@ -915,7 +915,7 @@ function buildIsland(a,b){
   world.add(box(.8,.55,.04,'#f2c27a',BX+.2,1.6,SZ+.14,false)); world.add(box(.66,.42,.02,'#3d9970',BX+.2,1.6,SZ+.17,false));
   plant(XT-.4,AZ-.05,1);
   zone('Boss Room',BX,2.3,SZ+.4);
-  // bilik menunggu (lobi)
+  // waiting room (lobby)
   world.add(box(2.1,.9,.55,'#fbf6ee',X0+2.3,.86,ZO+1.35)); world.add(box(2.16,.06,.62,'#2fa79b',X0+2.3,1.33,ZO+1.35)); world.add(box(.55,.9,1.2,'#fbf6ee',X0+1.25+.03,.86,ZO+1.95));
   addNPC(X0+2.3,ZO+.75,0,'type');
   const sofa=(x,z,rot)=>{const g=new THREE.Group();g.position.set(x,.42,z);g.rotation.y=rot;g.add(box(1.7,.35,.65,'#ef8466',0,.2,0));g.add(box(1.7,.55,.16,'#e06f52',0,.55,-.28));g.add(box(.16,.45,.65,'#e06f52',-.85,.4,0));g.add(box(.16,.45,.65,'#e06f52',.85,.4,0));world.add(g)};
@@ -927,7 +927,7 @@ function buildIsland(a,b){
   {const lx=(XT+hx-2)/2; sofa(lx-.95,ZL-1.25,0); sofa(lx+.95,ZL-1.25,0); world.add(box(1.6,.06,.7,'#d99d6c',lx,.8,ZL-2.3)); world.add(box(3.2,.02,2.6,'#bfe3ee',lx,.43,ZL-1.9,false));
    addNPC(lx-.6,ZL-1.35,Math.PI,'sofa',{chair:false,paper:false}); plant(lx-2.2,ZL-.5,1.3); plant(lx+2.2,ZL-.5,1.3);
    world.add(box(1.4,.9,.08,'#24343a',lx,1.6,ZO+.35,false)); world.add(box(1.3,.8,.04,'#7a5bd3',lx,1.6,ZO+.4,false,{emissive:'#5a3fc0',emissiveIntensity:.45}))} plant(XT+.45,AZ+.05,1); plant(-hx-.5,AZ+.1,1);
-  // gudang (depan ruang kerja)
+  // warehouse (in front of the workspace)
   const GW='#dfe4e8';
   world.add(box(WH1-WH0,3,.24,GW,(WH0+WH1)/2,1.91,WZ-.12)); wZ(WZ,WD-.6,WH0,3,GW); wZ(WD+.6,ZL,WH0,3,GW);
   world.add(box(2.6,1.9,.06,'#9aa4ad',(WH0+WH1)/2,1.38,WZ+.02,false));
@@ -941,7 +941,7 @@ function buildIsland(a,b){
   [[-.42,.35],[.42,.35],[-.42,-.35],[.42,-.35]].forEach(([x,z])=>{const w=mesh(new THREE.CylinderGeometry(.16,.16,.12,8),mat('#25282e'),x,.16,z);w.rotation.z=Math.PI/2;fk.add(w)}); world.add(fk);
   [[WH0+1.4,ZL-.6],[WH0+2.3,ZL-.6],[WH0+3.2,ZL-.6]].forEach(([x,z])=>{world.add(box(.8,.1,.8,'#b07a45',x,.47,z));world.add(box(.7,.5,.7,'#c8955b',x,.77,z))});
   addNPC(WH0+1.1,WD,Math.PI/2,'walk',{chair:false,paper:false,path:[[WH0+1.1,WD],[WH1-.8,WD],[WH1-.8,ZL-1.6],[WH0+4,ZL-1.6],[WH0+4,WD]],seg:0});
-  // parking (barisan depan, penuh lebar)
+  // parking (front row, full width)
   for(let x=X0+1.2;x<WH1-.4;x+=1.6) world.add(box(.06,.02,2.2,'#ffffff',x,.44,PZ1-1.5,false));
   const cols=['#e85d5d','#ffffff','#3a7bd5','#2b2d33','#f2b134','#9aa4ad','#3d9970'];
   let ci=0; for(let x=X0+2.0;x<WH0-1.2;x+=1.6) if(prand()<.75) car(x,PZ1-1.5,0,cols[ci++%cols.length]);
@@ -949,7 +949,7 @@ function buildIsland(a,b){
   lorry.add(box(1.2,1.4,2.6,'#fbf6ee',0,1.1,.4)); lorry.add(box(1.15,.9,1.0,'#3a7bd5',0,.85,-1.5)); lorry.add(box(1.0,.4,.05,'#cfeaf2',0,1.05,-2.01,false));
   [[-.6,-1.4],[.6,-1.4],[-.6,.9],[.6,.9],[-.6,1.4],[.6,1.4]].forEach(([x,z])=>{const w=mesh(new THREE.CylinderGeometry(.22,.22,.16,10),mat('#25282e'),x,.22,z);w.rotation.z=Math.PI/2;lorry.add(w)}); world.add(lorry);
   for(let x=X0+1;x<WH1;x+=2.6){world.add(mesh(new THREE.CylinderGeometry(.04,.04,2.2,6),mat('#555'),x,1.5,PZ1+.2));world.add(box(.5,.08,.2,'#fff3c4',x,2.6,PZ1+.1,false))}
-  // bukit di belakang
+  // hills at the back
   const hills=[], HC=['#8cc063','#7ab356','#6aa84f','#93c46a','#5f9e4a'];
   const hill=(x,z,w,h,d,ci)=>{const m=mesh(jitter(new THREE.SphereGeometry(1,9,5,0,Math.PI*2,0,Math.PI/2),.1),mat(HC[ci%HC.length]),x,.2,z);m.scale.set(w,h,d);world.add(m);hills.push([x,z,Math.max(w,d)]);
     if(h>2.4){const cap=mesh(jitter(new THREE.IcosahedronGeometry(1,0),.1),mat('#e9f0e4'),x,.2+h*.95,z);cap.scale.set(w*.16,h*.1,d*.16);world.add(cap)}};
@@ -957,7 +957,7 @@ function buildIsland(a,b){
   for(let x=bx0+3.5;x<bx1-3;x+=3.4+prand()*1.4){const back=1-(x-bx0)/(bx1-bx0);hill(x,Z0-8.6-prand()*1.2,2.8+prand()*1.2,1.3+back*2.6+prand()*1,2.4+prand()*.8,hi++)}
   for(let z=Z0-3.5;z<ZL+1;z+=3.4+prand()*1.4){const back=1-(z-bz0)/(bz1-bz0);hill(X0-8.6-prand()*1.2,z,2.4+prand()*.8,1.1+back*2.4+prand()*.9,2.8+prand()*1.2,hi++)}
   hill(bx0+3.6,bz0+3.6,3.6,5,3.6,2); hill(bx0+7.4,bz0+2.8,2.8,3.8,2.6,0); hill(bx0+2.8,bz0+7.6,2.6,3.6,3,4);
-  // jalan utama + lintasan
+  // main road and crossing
   const rxL=Math.min(chord(RZ0),chord(RZ1)), rx0=2*cx-rxL+.3, rx1=rxL-.3, RW=rx1-rx0, XC=hx+.7;
   world.add(box(RW,.24,RZ0-PZ1,'#d4d0c8',(rx0+rx1)/2,.3,(PZ1+RZ0)/2));
   world.add(box(RW,.24,RZ1-RZ0,'#4a505b',(rx0+rx1)/2,.31,(RZ0+RZ1)/2));
@@ -976,7 +976,7 @@ function buildIsland(a,b){
   const TC=['#e85d5d','#ffffff','#3a7bd5','#f2b134','#2b2d33','#3d9970','#9aa4ad','#b06ad9'];
   for(let i=0;i<7;i++){const L=traffic.lanes[i%2], g=car(0,L.z,L.dir>0?Math.PI/2:-Math.PI/2,TC[i%TC.length]);
     traffic.cars.push({g,L,x:L.x0+(L.x1-L.x0)*((i*0.29+prand()*.1)%1),v:0,max:1.8+prand()*.9})}
-  // pokok: kawasan rumput (bukan di jalan, pejabat atau bukit)
+  // trees: grass areas (not on the road, office or hills)
   let tries=0,placed=0;
   while(placed<40&&tries<1200){tries++;
     const x=bx0+prand()*(bx1-bx0), z=bz0+prand()*(bz1-bz0);
@@ -987,10 +987,10 @@ function buildIsland(a,b){
     const sc=.75+prand()*.55; placed++;
     if(placed%2){world.add(mesh(new THREE.CylinderGeometry(.06,.08,.4,5),mat('#8a5a3c'),x,.55,z));const c=mesh(new THREE.ConeGeometry(.32,1.7,6),mat('#4f9a59'),x,.75+.85*sc,z);c.scale.set(sc,sc,sc);world.add(c)}
     else{world.add(mesh(new THREE.CylinderGeometry(.07,.09,.5,5),mat('#8a5a3c'),x,.6,z));const tr=mesh(jitter(new THREE.IcosahedronGeometry(.55,0),.1),mat('#82c165'),x,1.25,z);tr.scale.set(sc,sc,sc);world.add(tr)}}
-  // label zon
+  // zone labels
   zone('Meeting Room',0,2.3,Z0+.3); zone('Toilets',Tx,2.3,Z0+1.2); zone('Pantry',XT+1.1,2.3,PZc); zone('Work Area',(CUB0+CUB1)/2,2.4,Z0+2.2);
   zone('Waiting Room',X0+2,1.9,ZO+2.4); zone('Warehouse',(WH0+WH1)/2,3.9,WZ+.3); zone('Parking',(X0+WH1)/2,1.4,PZ1-.3); zone('Main Road',rx0+3,1.2,(RZ0+RZ1)/2);
-  // titik laluan
+  // waypoints
   SP={A:a+1.15,B:b+1.2,dw,dd,AZ,ZO,
     doorIn:[-hx+.8,hz-.55],doorOut:[-hx+.8,AZ],C:[hx+.7,AZ],
     pantry:{stand:[XT+1.05,PZc],face:[XT,PZc]},
@@ -998,7 +998,7 @@ function buildIsland(a,b){
     lobby:[hx-.9,ZL-.55],
     PZ:ZL+1.0, parking:[[hx+.7,ZL+1.0],[X0+3,ZL+1.0],[hx-2.5,ZL+1.0]],
     wh:{door:[WH0,WD],stand:[WH0+3.2,WD],face:[WH0+3.2,WZ]}};
-  // robot pembantu
+  // assistant robot
   {const lx=(XT+hx-2)/2, C=[hx+.7,AZ], dock=[hx+.7,ZO+.6];
    world.add(mesh(new THREE.CylinderGeometry(.32,.32,.03,16),mat('#1fb3c9',{emissive:'#1fb3c9',emissiveIntensity:.4}),dock[0],.43,dock[1],false));
    const T={
@@ -1466,7 +1466,7 @@ function md(s){
 /* ================= AI ================= */
 const STYLE={
   en:'Speak simple, clear English, like a real meeting. Short sentences. Avoid jargon unless needed. Do not use em dashes.',
-  ms:'Speak Bahasa Malaysia mixed with English, KL style, like a real meeting. Short and direct. Not too formal. No Indonesian slang. Do not use em dashes.'
+  // English is the application-wide meeting language.
 };
 function systemFor(m){return `${m.brief}
 Your name is ${m.name}. Your portfolio: ${m.role}. You are in a think tank meeting for the company Director.${personaOf(m.id).traits?`

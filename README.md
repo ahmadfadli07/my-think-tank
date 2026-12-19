@@ -8,7 +8,7 @@ An AI board of advisors for SMEs, run as a real meeting inside a low-poly 3D off
 - **Management tools by portfolio.** In Round 1 each member picks one tool from their toolkit and applies it to the real situation. The result is drawn in the minutes: SWOT, Fishbone, 5 Whys, Risk Matrix, Pareto, Decision Matrix, Break-even, Cost-Benefit, Payback & ROI, RACI, PESTLE, Porter's 5 Forces, Pre-mortem, Eisenhower, Customer Journey, OKR, Action Timeline, Maslahah vs Mafsadah.
 - **Meeting flow:** opening and motion → Round 1 (views + tools) → your input → Round 2 (debate + vote) → Chairman summary with decision, actions, risks and data to confirm.
 - **Living office:** waiting room, boss room, toilets, pantry, 4-desk pods with staff, warehouse, parking. Members have personalities and walk around (coffee, toilet, calls, checking stock) and rush back when it is their turn.
-- **Meeting language:** Simple English (default) or Bahasa Malaysia + English, in Settings.
+- **Meeting language:** Simple English for all meetings.
 
 ## Install as an app (PWA)
 Open the GitHub Pages link, then:
