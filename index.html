@@ -901,7 +901,7 @@ function buildIsland(a,b){
   world.add(box(XT-X0-.2,.02,SZ-Z0-.3,'#2f8f6a',(X0+XT)/2,.43,(Z0+SZ)/2,false));
   [0,1,2].forEach(i=>{const m=box(.55,.02,1.05,i===1?'#c9a24a':'#d1495b',X0+.75+i*.85,.45,Z0+1.5,false);m.rotation.y=-.3;world.add(m)});
   world.add(box(.9,.7,.3,'#6b4a30',XT-.65,.77,Z0+.2)); world.add(box(.28,.06,.2,'#2f6e5a',XT-.75,1.15,Z0+.2,false)); world.add(box(.28,.06,.2,'#8e1f2f',XT-.45,1.15,Z0+.2,false));
-  zone('Surau',(X0+XT)/2,2.1,Z0+.9);
+  zone('Prayer Room',(X0+XT)/2,2.1,Z0+.9);
   world.add(mesh(new THREE.BoxGeometry(XT-X0-1.2,1.4,.06),glass,X0+(XT-X0-1.2)/2,1.11,AZ+.3,false)); world.add(box(XT-X0-1.2,.08,.1,'#2fa79b',X0+(XT-X0-1.2)/2,1.83,AZ+.3,false));
   const BX=X0+1.65, BZ=SZ+1.55;
   world.add(box(2.6,.02,2.4,'#7a5bd3',BX,.43,BZ+.3,false));

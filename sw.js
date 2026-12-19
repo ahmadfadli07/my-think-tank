@@ -1,5 +1,5 @@
 // My Think Tank service worker: app works offline (demo mode) and loads fast.
-const VERSION = 'tt-v4-en';
+const VERSION = 'tt-v5-en';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
