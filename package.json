@@ -1,0 +1,13 @@
+{
+  "name": "my-think-tank",
+  "private": true,
+  "description": "Pins the browser libraries copied into lib/ so Dependabot can watch them. The app itself needs no build.",
+  "scripts": { "vendor": "node vendor.cjs" },
+  "dependencies": {
+    "@e965/xlsx": "0.20.3",
+    "jszip": "3.10.1",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
+    "three": "0.128.0"
+  }
+}

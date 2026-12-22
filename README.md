@@ -28,10 +28,14 @@ The installed app opens in its own window and still works offline in demo mode.
 Holiday dates follow the Prime Minister's Department list for 2027. Islamic holidays marked * may change after the official sighting.
 
 ## AI keys
-Without keys the app runs in demo mode. Add API keys in **Settings** (saved in your browser only). Free tiers: Gemini, Groq, OpenRouter.
+Without keys the app runs in demo mode. Add API keys in **Settings**. They stay in your browser and are forgotten when the app closes, unless you tick **Remember keys on this device**. Free tiers: Gemini, Groq, OpenRouter.
 
 ## Privacy
 API keys, company context, documents and meeting history stay in the user's browser. Nothing is stored in this repo.
+
+## Security notes
+- All code is served from this repo. A Content Security Policy blocks inline scripts and limits connections to the listed AI providers. A new provider must be added to `connect-src` in `index.html`.
+- Libraries in `lib/` are pinned in `package.json`. To update: change the version, run `npm install --ignore-scripts && npm run vendor`, test, then bump `VERSION` in `sw.js`.
 
 ## Turn on GitHub Pages
 Settings > Pages > Source: Deploy from a branch > Branch: main / (root) > Save.
